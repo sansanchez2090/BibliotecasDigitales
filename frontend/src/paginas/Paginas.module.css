@@ -1,0 +1,28 @@
+/* Piezas de maquetación compartidas por las páginas. */
+
+.pagina {
+  display: grid;
+  gap: var(--spacing-xl);
+}
+
+.cabecera {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.seccion {
+  display: grid;
+  gap: var(--spacing-lg);
+}
+
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--spacing-xl);
+}
+
+.lista {
+  display: grid;
+  gap: var(--spacing-md);
+  max-inline-size: 50rem;
+}

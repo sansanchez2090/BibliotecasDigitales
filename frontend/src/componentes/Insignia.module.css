@@ -1,0 +1,31 @@
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--spacing-xs) 12px var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-full);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.43;
+}
+
+.DISPONIBLE {
+  background: var(--color-status-disponible-bg);
+  color: var(--color-status-disponible-fg);
+}
+
+.PRESTADO {
+  background: var(--color-status-prestado-bg);
+  color: var(--color-status-prestado-fg);
+}
+
+.RESERVADO {
+  background: var(--color-status-reservado-bg);
+  color: var(--color-status-reservado-fg);
+}
+
+@media (forced-colors: active) {
+  .insignia {
+    border: 1px solid CanvasText;
+  }
+}

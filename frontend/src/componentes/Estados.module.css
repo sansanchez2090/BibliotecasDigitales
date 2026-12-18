@@ -1,0 +1,50 @@
+.carga {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: var(--spacing-2xl);
+  color: var(--color-text-secondary);
+}
+
+.indicador {
+  inline-size: 20px;
+  block-size: 20px;
+  border: 3px solid var(--color-border-subtle);
+  border-block-start-color: var(--color-brand-primary);
+  border-radius: 50%;
+  animation: girar 800ms linear infinite;
+}
+
+@keyframes girar {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.error {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-md);
+  max-inline-size: 40rem;
+}
+
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-block: var(--spacing-3xl);
+  text-align: center;
+}
+
+.vacio > svg {
+  color: var(--color-text-secondary);
+}
+
+.vacio .descripcion {
+  max-inline-size: 35rem;
+  color: var(--color-text-secondary);
+}
+
+.vacio .accion {
+  margin-block-start: var(--spacing-sm);
+}
