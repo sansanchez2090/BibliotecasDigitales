@@ -1,0 +1,39 @@
+.contenedor {
+  display: grid;
+  justify-items: center;
+  padding-block: var(--spacing-xl);
+}
+
+.tarjeta {
+  display: grid;
+  gap: var(--spacing-lg);
+  inline-size: min(30rem, 100%);
+  padding: 2.5rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.cabecera {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.alternativa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-secondary);
+}
+
+@media (width < 40rem) {
+  .contenedor {
+    padding-block: 0;
+  }
+
+  .tarjeta {
+    padding: var(--spacing-lg);
+  }
+}

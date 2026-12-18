@@ -1,0 +1,39 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.etiqueta {
+  font-weight: 500;
+}
+
+.ayuda {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.43;
+}
+
+.control {
+  inline-size: 100%;
+  min-block-size: var(--alto-control);
+  padding: 12px var(--spacing-md);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+.control[aria-invalid='true'] {
+  border: 2px solid var(--color-status-error-fg);
+  padding: 11px 15px;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-status-error-fg);
+  font-size: 0.875rem;
+  line-height: 1.43;
+}
