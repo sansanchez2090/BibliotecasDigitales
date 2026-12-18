@@ -1,0 +1,45 @@
+# ========== Backend (Java / Maven) ==========
+backend/target/
+*.class
+*.log
+hs_err_pid*
+
+# ========== Frontend (Node / Vite) ==========
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ========== Variables de entorno y secretos ==========
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ========== IntelliJ IDEA ==========
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+# Variables locales del cliente HTTP de IntelliJ (pueden tener tokens)
+http-client.private.env.json
+
+# ========== VS Code ==========
+.vscode/*
+!.vscode/extensions.json
+
+# ========== Claude Code ==========
+# Configuración personal; CLAUDE.md y .claude/settings.json sí se versionan
+.claude/settings.local.json
+CLAUDE.local.md
+
+# ========== Sistema operativo ==========
+.DS_Store
+Thumbs.db
+desktop.ini
