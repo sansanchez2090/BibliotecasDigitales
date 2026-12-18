@@ -1,0 +1,135 @@
+@import './fuentes.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100vh;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+ul[role='list'] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+a {
+  color: var(--color-text-link);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Foco visible: anillo de 2 px con 3 px de separación (contraste ≥ 3:1 sobre el fondo). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+/* Los títulos que reciben el foco al cambiar de página no muestran anillo. */
+[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.visualmente-oculto:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Tipografía compartida (estilos de texto de Figma). */
+.texto-display {
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  font-size: clamp(2rem, 1.5rem + 1.5vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.texto-titulo-1 {
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.texto-titulo-2 {
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.33;
+}
+
+.texto-titulo-3 {
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.texto-secundario {
+  color: var(--color-text-secondary);
+}
+
+.texto-pequeno {
+  font-size: 0.875rem;
+  line-height: 1.43;
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

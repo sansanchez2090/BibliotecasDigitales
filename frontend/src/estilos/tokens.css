@@ -1,0 +1,45 @@
+/* Tokens de diseño. Los nombres coinciden con las variables de Figma (colección «Tokens»). */
+:root {
+  --color-bg-page: #faf8f4;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f1eee8;
+  --color-text-primary: #1f2933; /* 13.9:1 sobre bg-page */
+  --color-text-secondary: #52606d; /* 6.1:1 */
+  --color-text-on-brand: #ffffff;
+  --color-text-link: #1e5b4f; /* 7.4:1 */
+  --color-brand-primary: #1e5b4f;
+  --color-brand-primary-hover: #174a40;
+  --color-accent-ocre: #c98a1b; /* solo decorativo: no llega a 3:1 */
+  --color-border-subtle: #d9d4ca; /* separadores decorativos, no límites de controles */
+  --color-border-control: #6b7280; /* 4.8:1: borde de campos */
+  --color-focus-ring: #1f2933;
+  --color-status-disponible-fg: #1e6b3f;
+  --color-status-disponible-bg: #e6f4ea;
+  --color-status-prestado-fg: #8a5a00;
+  --color-status-prestado-bg: #fff4e0;
+  --color-status-reservado-fg: #5b6470;
+  --color-status-reservado-bg: #eef0f2;
+  --color-status-error-fg: #b3261e;
+  --color-status-error-bg: #fdecea;
+  --color-status-error-hover: #8c1d18;
+
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  --spacing-3xl: 4rem;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* Inter y Source Serif 4 se usan si están disponibles; si no, las alternativas del sistema. */
+  --fuente-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-titulos: 'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+
+  --ancho-contenido: 75rem; /* 1200 px */
+  --alto-control: 3rem; /* 48 px */
+}
