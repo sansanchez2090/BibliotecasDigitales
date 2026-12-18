@@ -1,0 +1,8 @@
+### Peticiones para probar la API desde IntelliJ (cliente HTTP).
+### Selecciona el entorno "dev" (definido en http-client.env.json).
+### Arranque: `docker compose up -d db` (raíz del repo) y luego `mvnw.cmd spring-boot:run`.
+### Contrato: ../docs/api.md
+
+### Etapa 1: aún no hay endpoints. Esta petición solo confirma que el servidor está arriba
+### (sin endpoints públicos todavía, Spring Security responde 401).
+GET {{baseUrl}}/libros
