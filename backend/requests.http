@@ -59,3 +59,55 @@ GET {{baseUrl}}/auth/me
 ### /me con token inválido -> 401 NO_AUTENTICADO
 GET {{baseUrl}}/auth/me
 Authorization: Bearer token.invalido.123
+
+### Registro con contraseña de 37 «ñ» (37 caracteres pero 74 bytes) -> 400 VALIDACION en "password"
+POST {{baseUrl}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Ana", "email": "bytes@correo.com", "password": "ñññññññññññññññññññññññññññññññññññññ" }
+
+# =====================================================================
+# Etapa 3: catálogo (público, sin token)
+# =====================================================================
+
+### Búsqueda «garcia marquez» (sin tildes) -> 200 con los 3 libros de García Márquez, ordenados por título
+GET {{baseUrl}}/libros?q=garcia%20marquez
+
+> {%
+    client.test("tres libros de García Márquez", () => {
+        client.assert(response.status === 200, "status " + response.status);
+        client.assert(response.body.length === 3, "esperaba 3, llegaron " + response.body.length);
+        response.body.forEach(l => client.assert(l.autor === "Gabriel García Márquez", l.autor));
+    });
+%}
+
+### Misma búsqueda en mayúsculas y con tildes -> mismo resultado
+GET {{baseUrl}}/libros?q=GARC%C3%8DA%20M%C3%81RQUEZ
+
+### Catálogo completo (24 libros, ordenados por título)
+GET {{baseUrl}}/libros
+
+### Detalle del libro 2 -> Sede Chapinero PRESTADO hasta 2027-01-09; las otras 3 sedes DISPONIBLE
+GET {{baseUrl}}/libros/2
+
+> {%
+    client.test("Chapinero prestado hasta 2027-01-09", () => {
+        const chapinero = response.body.disponibilidad.find(d => d.sede.nombre === "Sede Chapinero");
+        client.assert(chapinero !== undefined, "Chapinero no aparece");
+        client.assert(chapinero.estado === "PRESTADO", "estado " + chapinero.estado);
+        client.assert(chapinero.fechaDevolucion === "2027-01-09", "fecha " + chapinero.fechaDevolucion);
+    });
+%}
+
+### Libro inexistente -> 404 NO_ENCONTRADO
+GET {{baseUrl}}/libros/999
+
+### Id no numérico -> 400 VALIDACION
+GET {{baseUrl}}/libros/abc
+
+### Sedes (6, con coordenadas)
+GET {{baseUrl}}/sedes
+
+### Token inválido en ruta pública -> 200 (el token se ignora en el catálogo)
+GET {{baseUrl}}/libros
+Authorization: Bearer token.vencido.o-invalido
