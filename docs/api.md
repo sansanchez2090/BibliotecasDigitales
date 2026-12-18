@@ -36,6 +36,15 @@ Toda respuesta de error usa este cuerpo:
 | `RESERVA_DUPLICADA` | 409 | El usuario ya tiene una reserva activa de ese libro (en cualquier sede). |
 | `SIN_EJEMPLAR_DISPONIBLE` | 409 | La sede no tiene un ejemplar reservable de ese libro (o alguien lo reservó primero). |
 | `RESERVA_NO_ACTIVA` | 409 | Se intenta cancelar una reserva ya cancelada. |
+| `METODO_NO_PERMITIDO` | 405 | La ruta existe pero no admite ese método HTTP (por ejemplo, `PUT /api/libros/2`). |
+| `ERROR_INTERNO` | 500 | Error inesperado del servidor. El `mensaje` es genérico; el detalle solo queda en el log. |
+
+### Rutas, métodos y parámetros inválidos
+
+- **Id no numérico** en la ruta (por ejemplo, `GET /api/libros/abc`): **400** `VALIDACION`, sin `campos`.
+- **Ruta inexistente** (por ejemplo, `GET /api/libros/2/foo`): **404** `NO_ENCONTRADO`.
+- La autenticación se revisa antes que la ruta y el método: una petición sin token válido a cualquier ruta que no sea pública (también una inexistente o con un método no admitido) responde **401** `NO_AUTENTICADO`. Con token, responde 404 o 405 según el caso.
+- En las rutas públicas el token se ignora: un token vencido o inválido no impide ver el catálogo ni iniciar sesión.
 
 ## Autenticación
 
@@ -47,7 +56,7 @@ El cierre de sesión no tiene endpoint: el JWT no guarda estado en el servidor, 
 { "nombre": "Ana Pérez", "email": "ana@correo.com", "password": "secreta123" }
 ```
 
-Reglas: `nombre` obligatorio; `email` válido y único; `password` de al menos 8 caracteres.
+Reglas: `nombre` obligatorio; `email` válido y único; `password` de al menos 8 caracteres y como máximo 72 bytes en UTF-8 (límite de BCrypt; la «ñ» y las letras con tilde ocupan 2 bytes y los emojis 4).
 
 **201**: inicia sesión de una vez.
 

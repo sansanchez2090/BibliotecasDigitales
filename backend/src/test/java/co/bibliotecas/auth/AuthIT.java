@@ -83,6 +83,32 @@ class AuthIT {
 	}
 
 	@Test
+	void passwordDeMasDe72BytesSeRechazaAunqueTengaMenosDe72Caracteres() throws Exception {
+		mvc.perform(post("/api/auth/registro").contentType(MediaType.APPLICATION_JSON)
+						.content(registro("Ana", emailUnico(), "ñ".repeat(37)))) // 37 caracteres, 74 bytes
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.codigo").value("VALIDACION"))
+				.andExpect(jsonPath("$.campos.password").exists());
+	}
+
+	@Test
+	void passwordDeExactamente72BytesFuncionaEnRegistroYLogin() throws Exception {
+		String email = emailUnico();
+		String password = "ñ".repeat(36); // 72 bytes
+
+		mvc.perform(post("/api/auth/registro").contentType(MediaType.APPLICATION_JSON)
+						.content(registro("Ana", email, password)))
+				.andExpect(status().isCreated());
+		mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+						.content(login(email, password)))
+				.andExpect(status().isOk());
+		// Cambiar solo el último carácter ya cuenta (está dentro de los 72 bytes que BCrypt procesa).
+		mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+						.content(login(email, "ñ".repeat(35) + "n")))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void cuerpoMalFormadoDevuelveValidacion() throws Exception {
 		mvc.perform(post("/api/auth/registro").contentType(MediaType.APPLICATION_JSON).content("{nombre:"))
 				.andExpect(status().isBadRequest())
