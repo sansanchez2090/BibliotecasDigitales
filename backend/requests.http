@@ -2,7 +2,60 @@
 ### Selecciona el entorno "dev" (definido en http-client.env.json).
 ### Arranque: `docker compose up -d db` (raíz del repo) y luego `mvnw.cmd spring-boot:run`.
 ### Contrato: ../docs/api.md
+###
+### El token se guarda en la variable global {{token}} del cliente HTTP (registro o login)
+### y se reutiliza en las peticiones autenticadas siguientes. Vive solo en memoria del IDE.
 
-### Etapa 1: aún no hay endpoints. Esta petición solo confirma que el servidor está arriba
-### (sin endpoints públicos todavía, Spring Security responde 401).
-GET {{baseUrl}}/libros
+# =====================================================================
+# Etapa 2: autenticación
+# =====================================================================
+
+### Registro de Ana -> 201 (la primera vez). Si Ana ya existe -> 409 EMAIL_EN_USO; usa el login.
+POST {{baseUrl}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Ana Pérez", "email": "ana@correo.com", "password": "secreta123" }
+
+> {%
+    if (response.status === 201) {
+        client.global.set("token", response.body.token);
+    }
+%}
+
+### Login de Ana -> 200 y guarda el token
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana@correo.com", "password": "secreta123" }
+
+> {%
+    client.test("login correcto", () => client.assert(response.status === 200, "status " + response.status));
+    client.global.set("token", response.body.token);
+%}
+
+### Usuario autenticado (usa el token guardado) -> 200
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+# ---------------------------------------------------------------------
+# Casos de error
+# ---------------------------------------------------------------------
+
+### Registro con datos inválidos -> 400 VALIDACION con "campos"
+POST {{baseUrl}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "", "email": "no-es-correo", "password": "corta" }
+
+### Login con contraseña incorrecta -> 401 CREDENCIALES_INVALIDAS
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana@correo.com", "password": "incorrecta" }
+
+### /me sin token -> 401 NO_AUTENTICADO
+GET {{baseUrl}}/auth/me
+
+### /me con token inválido -> 401 NO_AUTENTICADO
+GET {{baseUrl}}/auth/me
+Authorization: Bearer token.invalido.123
