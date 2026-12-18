@@ -1,0 +1,53 @@
+.libro {
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--spacing-2xl);
+}
+
+.ficha {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.columna {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.sinopsis {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.sinopsis p {
+  max-inline-size: 65ch;
+}
+
+.disponibilidad {
+  display: grid;
+  gap: 12px;
+}
+
+.sedes {
+  display: grid;
+  gap: 12px;
+  padding-block-start: var(--spacing-sm);
+}
+
+.alertaSede {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-sm);
+}
+
+@media (width < 56rem) {
+  .libro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-xl);
+  }
+
+  .portada {
+    max-inline-size: 12rem;
+  }
+}

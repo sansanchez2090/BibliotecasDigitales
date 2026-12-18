@@ -1,0 +1,56 @@
+.item {
+  display: grid;
+  gap: 12px;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md) var(--spacing-lg);
+  padding: 20px var(--spacing-lg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.sede {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: var(--spacing-xs);
+  min-inline-size: 0;
+}
+
+.nombre {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dato {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.43;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+}
+
+@media (width < 40rem) {
+  .acciones {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .acciones > button {
+    flex: 1 1 100%;
+  }
+}
