@@ -1,9 +1,13 @@
 package co.bibliotecas.catalogo;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +55,32 @@ public class CatalogoService {
 
 		return new LibroDetalleRespuesta(libro.getId(), libro.getTitulo(), libro.getAutor(), libro.getGenero(),
 				libro.getAnio(), libro.getPaginas(), libro.getSinopsis(), porSedeCalculada);
+	}
+
+	// ---------- API para el módulo de reservas ----------
+
+	/** Lanza {@link NoEncontradoException} si el libro o la sede no existen. */
+	public void verificarLibroYSede(Long libroId, Long sedeId) {
+		if (!libros.existsById(libroId)) {
+			throw new NoEncontradoException("El libro no existe.");
+		}
+		if (!sedes.existsById(sedeId)) {
+			throw new NoEncontradoException("La sede no existe.");
+		}
+	}
+
+	/** Un ejemplar del libro en la sede que esté disponible y sin reserva activa. */
+	public Optional<Long> buscarEjemplarReservable(Long libroId, Long sedeId) {
+		return disponibilidad.ejemplarReservable(libroId, sedeId);
+	}
+
+	/** Libro y sede de cada ejemplar, indexados por id de ejemplar. */
+	public Map<Long, EjemplarResumen> resumenEjemplares(Collection<Long> ejemplarIds) {
+		if (ejemplarIds.isEmpty()) {
+			return Map.of();
+		}
+		return disponibilidad.resumenEjemplares(ejemplarIds).stream()
+				.collect(Collectors.toMap(EjemplarResumen::ejemplarId, Function.identity()));
 	}
 
 	public List<SedeRespuesta> listarSedes() {

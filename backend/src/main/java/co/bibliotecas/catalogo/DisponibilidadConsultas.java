@@ -1,7 +1,9 @@
 package co.bibliotecas.catalogo;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -71,6 +73,41 @@ class DisponibilidadConsultas {
 								rs.getString("direccion"), rs.getString("horario")),
 						new DisponibilidadSede.EjemplarEstado(rs.getString("estado"),
 								rs.getObject("fecha_devolucion", LocalDate.class), rs.getBoolean("reservado"))))
+				.list();
+	}
+
+	/** Un ejemplar reservable del libro en la sede (el de menor id), si hay alguno. */
+	Optional<Long> ejemplarReservable(Long libroId, Long sedeId) {
+		return jdbc.sql("""
+				SELECT e.id
+				  FROM ejemplares e
+				 WHERE e.libro_id = :libroId
+				   AND e.sede_id = :sedeId
+				   AND e.estado = 'disponible'
+				   AND NOT EXISTS (SELECT 1 FROM reservas r WHERE r.ejemplar_id = e.id AND r.estado = 'ACTIVA')
+				 ORDER BY e.id
+				 LIMIT 1
+				""")
+				.param("libroId", libroId)
+				.param("sedeId", sedeId)
+				.query(Long.class)
+				.optional();
+	}
+
+	List<EjemplarResumen> resumenEjemplares(Collection<Long> ejemplarIds) {
+		return jdbc.sql("""
+				SELECT e.id AS ejemplar_id, l.id AS libro_id, l.titulo, l.autor,
+				       s.id AS sede_id, s.nombre, s.direccion, s.horario
+				  FROM ejemplares e
+				  JOIN libros l ON l.id = e.libro_id
+				  JOIN sedes s ON s.id = e.sede_id
+				 WHERE e.id IN (:ids)
+				""")
+				.param("ids", ejemplarIds)
+				.query((rs, i) -> new EjemplarResumen(rs.getLong("ejemplar_id"),
+						new LibroBreveRespuesta(rs.getLong("libro_id"), rs.getString("titulo"), rs.getString("autor")),
+						new SedeResumenRespuesta(rs.getLong("sede_id"), rs.getString("nombre"),
+								rs.getString("direccion"), rs.getString("horario"))))
 				.list();
 	}
 

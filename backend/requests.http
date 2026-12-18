@@ -66,9 +66,10 @@ Content-Type: application/json
 
 { "nombre": "Ana", "email": "bytes@correo.com", "password": "ñññññññññññññññññññññññññññññññññññññ" }
 
-# =====================================================================
-# Etapa 3: catálogo (público, sin token)
-# =====================================================================
+###
+// ------------------------------------------------------------------
+//Etapa 3: catálogo (público, sin token)
+// -----------------------------------------------------------------
 
 ### Búsqueda «garcia marquez» (sin tildes) -> 200 con los 3 libros de García Márquez, ordenados por título
 GET {{baseUrl}}/libros?q=garcia%20marquez
@@ -111,3 +112,138 @@ GET {{baseUrl}}/sedes
 ### Token inválido en ruta pública -> 200 (el token se ignora en el catálogo)
 GET {{baseUrl}}/libros
 Authorization: Bearer token.vencido.o-invalido
+
+# =====================================================================
+# Etapa 4: reservas de Ana (requiere {{token}}: ejecuta antes el login de Ana)
+# =====================================================================
+# Ejecuta las peticiones en orden. El flujo deja a Ana sin reservas activas al final,
+# así que se puede repetir. Los ids de las reservas se guardan en variables globales.
+#
+# Orden de las reglas (contrato): LIMITE_RESERVAS -> RESERVA_DUPLICADA -> SIN_EJEMPLAR_DISPONIBLE.
+# Por eso «el mismo libro en otra sede» se prueba con 1 reserva activa: con 3 activas
+# respondería LIMITE_RESERVAS, que se valida primero (se muestra más abajo).
+
+### 1. Reservar «El amor en los tiempos del cólera» (libro 2) en Sede Teusaquillo (sede 5) -> 201
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 2, "sedeId": 5 }
+
+> {%
+    client.test("reserva creada", () => {
+        client.assert(response.status === 201, "status " + response.status);
+        client.assert(response.body.estado === "ACTIVA", "estado " + response.body.estado);
+        client.assert(response.body.sede.nombre === "Sede Teusaquillo", response.body.sede.nombre);
+        const horas = (new Date(response.body.fechaLimite) - new Date(response.body.creadaEn)) / 3600000;
+        client.assert(horas === 48, "fechaLimite - creadaEn = " + horas + " h");
+    });
+    client.global.set("reservaTeusaquillo", response.body.id);
+%}
+
+### 2. Listar mis reservas -> 200 con la reserva de Teusaquillo
+GET {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+
+### 3. El mismo libro en otra sede (Sede Usaquén, que sí tiene ejemplar disponible) -> 409 RESERVA_DUPLICADA
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 2, "sedeId": 2 }
+
+> {%
+    client.test("duplicada", () => client.assert(response.body.codigo === "RESERVA_DUPLICADA", response.body.codigo));
+%}
+
+### 4. Segunda reserva: «Cien años de soledad» (libro 1) en Sede Chapinero -> 201
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 1, "sedeId": 1 }
+
+> {% client.global.set("reserva2", response.body.id); %}
+
+### 5. Tercera reserva: «Crónica de una muerte anunciada» (libro 3) en Sede Chapinero -> 201
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 3, "sedeId": 1 }
+
+> {% client.global.set("reserva3", response.body.id); %}
+
+### 6. Cuarta reserva: «La vorágine» (libro 4) en Sede Chapinero -> 409 LIMITE_RESERVAS
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 4, "sedeId": 1 }
+
+> {%
+    client.test("límite", () => {
+        client.assert(response.status === 409, "status " + response.status);
+        client.assert(response.body.codigo === "LIMITE_RESERVAS", response.body.codigo);
+    });
+%}
+
+### 7. Con 3 activas, el mismo libro en otra sede -> 409 LIMITE_RESERVAS (el límite se valida antes que el duplicado)
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 2, "sedeId": 2 }
+
+### 8. Listar -> 3 reservas, ordenadas por fechaLimite ascendente
+GET {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+
+> {% client.test("tres activas", () => client.assert(response.body.length === 3, "llegaron " + response.body.length)); %}
+
+### 9. Cancelar la reserva de Teusaquillo -> 204 (el ejemplar vuelve a estar disponible)
+DELETE {{baseUrl}}/reservas/{{reservaTeusaquillo}}
+Authorization: Bearer {{token}}
+
+### 10. Detalle del libro 2 -> Sede Teusaquillo vuelve a estar DISPONIBLE
+GET {{baseUrl}}/libros/2
+
+### 11. Cancelar otra vez la misma reserva -> 409 RESERVA_NO_ACTIVA
+DELETE {{baseUrl}}/reservas/{{reservaTeusaquillo}}
+Authorization: Bearer {{token}}
+
+### 12. Cancelar una reserva inexistente (o de otro usuario) -> 404 NO_ENCONTRADO
+DELETE {{baseUrl}}/reservas/999999
+Authorization: Bearer {{token}}
+
+### 13. Sin ejemplar reservable: «El túnel» (libro 16) solo tiene un ejemplar, prestado -> 409 SIN_EJEMPLAR_DISPONIBLE
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 16, "sedeId": 1 }
+
+### 14. Libro inexistente -> 404 NO_ENCONTRADO
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 999, "sedeId": 1 }
+
+### 15. Cuerpo incompleto -> 400 VALIDACION con campos.sedeId
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "libroId": 2 }
+
+### 16. Sin token -> 401 NO_AUTENTICADO
+GET {{baseUrl}}/reservas
+
+### Limpieza: cancelar las otras dos reservas para poder repetir el flujo
+DELETE {{baseUrl}}/reservas/{{reserva2}}
+Authorization: Bearer {{token}}
+
+###
+DELETE {{baseUrl}}/reservas/{{reserva3}}
+Authorization: Bearer {{token}}
