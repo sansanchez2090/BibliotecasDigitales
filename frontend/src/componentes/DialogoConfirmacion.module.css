@@ -1,0 +1,51 @@
+.dialogo {
+  inline-size: min(32.5rem, calc(100% - 2rem));
+  padding: var(--spacing-xl);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: 0 16px 48px rgb(31 41 51 / 0.24);
+}
+
+.dialogo:modal {
+  overscroll-behavior: contain;
+}
+
+.dialogo::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(31 41 51 / 0.55);
+}
+
+.titulo {
+  margin-block-end: var(--spacing-md);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.33;
+}
+
+.cuerpo {
+  display: grid;
+  gap: var(--spacing-md);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-block-start: var(--spacing-lg);
+}
+
+@media (width < 30rem) {
+  .acciones > button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  .dialogo {
+    border: 1px solid CanvasText;
+  }
+}
