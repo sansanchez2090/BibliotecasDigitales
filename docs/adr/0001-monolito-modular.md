@@ -23,7 +23,7 @@ Restricciones técnicas: Java 17+ con Spring Boot, React con TypeScript y Postgr
 
 ### Factores de decisión
 
-- **Consistencia:** reservar implica verificar el límite de reservas, verificar que no haya otra reserva del mismo libro, marcar el ejemplar como reservado y crear la reserva. Todo eso debe ser atómico.
+- **Consistencia:** reservar implica verificar el límite de reservas, verificar que no haya otra reserva del mismo libro, verificar que el ejemplar siga libre y crear la reserva. Todo eso debe ser atómico.
 - **Concurrencia:** dos usuarios no pueden reservar el mismo ejemplar a la vez.
 - **Simplicidad operativa:** la aplicación debe levantarse fácilmente (idealmente con un solo `docker compose up`).
 - **Mantenibilidad:** el código debe mostrar una separación clara de responsabilidades.
@@ -59,14 +59,14 @@ Se construye **un único backend Spring Boot organizado como monolito modular**,
 Módulos (paquetes de dominio):
 
 ```
-com.bibliotecas
+co.bibliotecas
  ├── auth/       registro, login, emisión y validación de JWT
  ├── catalogo/   libros, sedes, ejemplares, búsqueda y disponibilidad
  ├── reservas/   creación, consulta y cancelación de reservas; reglas de negocio
  └── common/     manejo de errores (@RestControllerAdvice), configuración
 ```
 
-Cada módulo contiene su controlador, servicio, repositorio y DTO. Un módulo usa a otro solo a través de su servicio (por ejemplo, `reservas` usa `catalogo` para consultar y actualizar ejemplares), nunca a través de su repositorio.
+Cada módulo contiene su controlador, servicio, repositorio y DTO. Un módulo usa a otro solo a través de su servicio (por ejemplo, `reservas` usa `CatalogoService` para buscar un ejemplar reservable; no modifica `ejemplares`), nunca a través de su repositorio.
 
 ### Decisiones complementarias
 
@@ -80,10 +80,10 @@ Cada módulo contiene su controlador, servicio, repositorio y DTO. Un módulo us
 - **Fecha límite almacenada:** `fecha_limite` se calcula al crear la reserva (`creada_en + 48 horas`) y se guarda. Así, si la regla cambia en el futuro, las reservas existentes conservan el plazo que se le mostró al usuario.
 - **Concurrencia:** se combinan dos mecanismos dentro de la misma transacción:
   1. **Bloqueo de la fila del usuario** (`SELECT ... FROM usuarios WHERE id = ? FOR UPDATE`, con `@Lock(PESSIMISTIC_WRITE)` en JPA). Serializa las reservas de un mismo usuario, de modo que dos peticiones simultáneas (doble clic, dos pestañas) no pueden saltarse el máximo de 3 ni reservar dos veces el mismo libro.
-  2. **Índice único parcial** `reservas(ejemplar_id) WHERE estado = 'ACTIVA'`. Garantiza en la base de datos que dos usuarios distintos no reserven el mismo ejemplar: la segunda inserción falla y se traduce a `EjemplarNoDisponibleException` (409).
+  2. **Índice único parcial** `reservas(ejemplar_id) WHERE estado = 'ACTIVA'`. Garantiza en la base de datos que dos usuarios distintos no reserven el mismo ejemplar: la segunda inserción falla y se traduce a `SinEjemplarDisponibleException` (409 `SIN_EJEMPLAR_DISPONIBLE`).
   - Se descartó bloquear el ejemplar con `FOR UPDATE`: no protege las reglas por usuario y el índice ya resuelve el conflicto entre usuarios. También se descartó el aislamiento `SERIALIZABLE`, que obliga a reintentar transacciones y es más difícil de probar.
 - **Autenticación:** Spring Security con JWT sin estado; contraseñas con `BCryptPasswordEncoder`. El catálogo es público y `/api/reservas/**` requiere autenticación.
-- **Errores de negocio:** excepciones propias (`LimiteReservasException`, `ReservaDuplicadaException`, `EjemplarNoDisponibleException`) traducidas a respuestas 409/422 con un mensaje legible para el usuario.
+- **Errores de negocio:** excepciones propias (`LimiteReservasException`, `ReservaDuplicadaException`, `SinEjemplarDisponibleException`, `ReservaNoActivaException`) traducidas por `GlobalExceptionHandler` a respuestas 409 con el código y el mensaje definidos en `docs/api.md`.
 - **Fechas:** `timestamptz` en base de datos; se muestran en la zona `America/Bogota`. `fecha_limite = creada_en + 48 horas`.
 - **Datos iniciales y esquema:** migraciones versionadas con Flyway; los CSV entregados se cargan en una migración de datos.
 - **Ejecución:** Docker Compose con tres servicios (`frontend`, `backend`, `postgres`).
