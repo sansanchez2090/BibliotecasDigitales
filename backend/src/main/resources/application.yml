@@ -1,4 +1,12 @@
 # Valores por defecto para desarrollo local. En otros entornos se sobrescriben con variables de entorno.
+server:
+  # Detrás de Nginx: usa X-Forwarded-Proto/Host/For para reconstruir la URL original.
+  # (Reemplaza a server.forward-headers-strategy, obsoleta desde Spring Boot 4.2.)
+  request:
+    header:
+      forwarded:
+        strategy: framework
+
 spring:
   application:
     name: bibliotecas
