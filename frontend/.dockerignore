@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.idea/
+.vscode/
+*.iml
+.claude/
+CLAUDE.md
+Dockerfile
+.dockerignore
+*.log
