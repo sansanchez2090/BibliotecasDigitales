@@ -12,7 +12,7 @@ import type {
 
 /**
  * Operaciones de la API tal como las define docs/api.md.
- * Hay dos implementaciones: `apiHttp` (el backend real) y `apiEjemplo` (datos en memoria).
+ * La implementación es `apiHttp`; la interfaz permite sustituirla en pruebas sin tocar las pantallas.
  */
 export interface ServicioApi {
   registrar(datos: SolicitudRegistro): Promise<RespuestaSesion>

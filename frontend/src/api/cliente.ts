@@ -12,15 +12,18 @@ interface OpcionesPeticion {
 /** Si el backend no responde en este tiempo, la petición se da por fallida. */
 const TIEMPO_MAXIMO_MS = 15_000
 
-/** Respuestas de un proxy o pasarela cuando el backend está caído o no contesta a tiempo. */
-const SIN_BACKEND = new Set([502, 503, 504])
+/**
+ * Un 5xx sin el cuerpo de error del contrato no viene del backend sino de lo que está delante:
+ * el proxy de Vite responde 500 vacío si el backend está apagado; una pasarela, 502/503/504.
+ */
+const esSinBackend = (estado: number) => estado >= 500
 
 /**
  * Único punto por el que pasan las llamadas HTTP: agrega el token, serializa JSON
  * y convierte el formato de error del backend (codigo, mensaje, campos) en un ErrorApi.
  *
  * Mensajes: se muestra el `mensaje` del backend, salvo en ERROR_INTERNO y cuando el backend
- * no responde (sin conexión, tiempo agotado, 502/503/504 o una respuesta fuera del contrato):
+ * no responde (sin conexión, tiempo agotado, un 5xx sin cuerpo del contrato o una respuesta fuera de él):
  * ahí se muestra un mensaje genérico.
  */
 export async function pedir<T>(ruta: string, opciones: OpcionesPeticion = {}): Promise<T> {
@@ -74,7 +77,7 @@ export async function pedir<T>(ruta: string, opciones: OpcionesPeticion = {}): P
       throw new ErrorApi(datos.codigo, mensaje, datos.campos ?? {}, respuesta.status)
     }
     throw new ErrorApi(
-      SIN_BACKEND.has(respuesta.status) ? 'ERROR_RED' : 'ERROR_INESPERADO',
+      esSinBackend(respuesta.status) ? 'ERROR_RED' : 'ERROR_INESPERADO',
       MENSAJE_ERROR_GENERICO,
       {},
       respuesta.status,

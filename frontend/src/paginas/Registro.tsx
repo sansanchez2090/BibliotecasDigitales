@@ -110,7 +110,7 @@ export function Registro() {
             entradas.current.password = el
           }}
           etiqueta="Contraseña"
-          ayuda="Entre 8 y 72 caracteres (la ñ y las tildes cuentan doble; los emojis, cuádruple)"
+          ayuda="Mínimo 8 caracteres"
           name="password"
           type="password"
           autoComplete="new-password"
