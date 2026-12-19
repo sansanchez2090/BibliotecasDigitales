@@ -1,10 +1,18 @@
-import type { CodigoError, CuerpoError } from './tipos'
+import { CODIGOS_ERROR, type CodigoError, type CuerpoError } from './tipos'
 
 /**
  * Códigos que genera el propio cliente cuando no hay un cuerpo de error del backend.
  * No forman parte del contrato.
+ * - ERROR_RED: el backend no respondió (sin conexión, servidor caído o sin respuesta a tiempo).
+ * - ERROR_INESPERADO: respondió, pero con algo que no sigue el formato de error del contrato.
  */
 export type CodigoErrorCliente = 'ERROR_RED' | 'ERROR_INESPERADO'
+
+/**
+ * Mensaje que se muestra cuando el problema es del servidor (ERROR_INTERNO) o el backend no responde.
+ * No da detalles técnicos: no le sirven a quien usa la aplicación.
+ */
+export const MENSAJE_ERROR_GENERICO = 'No pudimos completar la solicitud en este momento. Inténtalo de nuevo en unos minutos.'
 
 /** Error tipado de cualquier llamada a la API. `mensaje` está listo para mostrarse al usuario. */
 export class ErrorApi extends Error {
@@ -30,24 +38,12 @@ export class ErrorApi extends Error {
   }
 }
 
-const CODIGOS: readonly CodigoError[] = [
-  'VALIDACION',
-  'NO_AUTENTICADO',
-  'CREDENCIALES_INVALIDAS',
-  'NO_ENCONTRADO',
-  'EMAIL_EN_USO',
-  'LIMITE_RESERVAS',
-  'RESERVA_DUPLICADA',
-  'SIN_EJEMPLAR_DISPONIBLE',
-  'RESERVA_NO_ACTIVA',
-]
-
 export function esCuerpoError(valor: unknown): valor is CuerpoError {
   if (typeof valor !== 'object' || valor === null) return false
   const { codigo, mensaje, campos } = valor as Record<string, unknown>
   return (
     typeof codigo === 'string' &&
-    (CODIGOS as readonly string[]).includes(codigo) &&
+    (CODIGOS_ERROR as readonly string[]).includes(codigo) &&
     typeof mensaje === 'string' &&
     (campos === undefined || (typeof campos === 'object' && campos !== null))
   )
@@ -56,5 +52,5 @@ export function esCuerpoError(valor: unknown): valor is CuerpoError {
 /** Convierte cualquier error en un ErrorApi para que la interfaz lo trate igual. */
 export function aErrorApi(error: unknown): ErrorApi {
   if (error instanceof ErrorApi) return error
-  return new ErrorApi('ERROR_INESPERADO', 'Ocurrió un error inesperado. Inténtalo de nuevo.')
+  return new ErrorApi('ERROR_INESPERADO', MENSAJE_ERROR_GENERICO)
 }

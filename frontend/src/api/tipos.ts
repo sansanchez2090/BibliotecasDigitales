@@ -2,16 +2,22 @@
 
 // ---------- Errores ----------
 
-export type CodigoError =
-  | 'VALIDACION'
-  | 'NO_AUTENTICADO'
-  | 'CREDENCIALES_INVALIDAS'
-  | 'NO_ENCONTRADO'
-  | 'EMAIL_EN_USO'
-  | 'LIMITE_RESERVAS'
-  | 'RESERVA_DUPLICADA'
-  | 'SIN_EJEMPLAR_DISPONIBLE'
-  | 'RESERVA_NO_ACTIVA'
+/** Códigos de error del contrato (tabla de «Formato de error» en docs/api.md). */
+export const CODIGOS_ERROR = [
+  'VALIDACION',
+  'NO_AUTENTICADO',
+  'CREDENCIALES_INVALIDAS',
+  'NO_ENCONTRADO',
+  'EMAIL_EN_USO',
+  'LIMITE_RESERVAS',
+  'RESERVA_DUPLICADA',
+  'SIN_EJEMPLAR_DISPONIBLE',
+  'RESERVA_NO_ACTIVA',
+  'METODO_NO_PERMITIDO',
+  'ERROR_INTERNO',
+] as const
+
+export type CodigoError = (typeof CODIGOS_ERROR)[number]
 
 export interface CuerpoError {
   codigo: CodigoError

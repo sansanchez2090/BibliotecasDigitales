@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { api, type RespuestaSesion } from '../../api'
+import { aErrorApi, api, type RespuestaSesion } from '../../api'
 import { borrarToken, guardarToken, leerToken, registrarAlNoAutenticado } from '../../api/token'
 import { conVolver, rutas } from '../../utils/rutas'
 import { ContextoSesion, type EstadoSesion } from './contextoSesion'
@@ -28,9 +28,11 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       .obtenerUsuarioActual(control.signal)
       .then(
         (usuario) => setEstado({ tipo: 'autenticada', usuario }),
-        () => {
+        (error: unknown) => {
           if (control.signal.aborted) return
-          borrarToken()
+          // Solo un token rechazado cierra la sesión. Si el backend no respondió (o falló), el token
+          // se conserva para la próxima carga; mientras tanto se navega como visitante.
+          if (aErrorApi(error).codigo === 'NO_AUTENTICADO') borrarToken()
           setEstado({ tipo: 'anonima' })
         },
       )

@@ -80,6 +80,8 @@ const HTTP: Record<CodigoError, number> = {
   RESERVA_DUPLICADA: 409,
   SIN_EJEMPLAR_DISPONIBLE: 409,
   RESERVA_NO_ACTIVA: 409,
+  METODO_NO_PERMITIDO: 405,
+  ERROR_INTERNO: 500,
 }
 
 function fallar(codigo: CodigoError, mensaje: string, campos?: Record<string, string>): never {
@@ -164,6 +166,7 @@ export const apiEjemplo: ServicioApi = {
     if (!nombre?.trim()) campos.nombre = 'es obligatorio'
     if (!EMAIL_VALIDO.test(email ?? '')) campos.email = 'no es un correo válido'
     if ((password ?? '').length < 8) campos.password = 'debe tener al menos 8 caracteres'
+    else if (new TextEncoder().encode(password).length > 72) campos.password = 'puede tener como máximo 72 bytes'
     if (Object.keys(campos).length > 0) fallar('VALIDACION', 'Revisa los datos del formulario.', campos)
     const correo = email.trim().toLowerCase()
     if (estado.usuarios.some((u) => u.email === correo)) {

@@ -12,8 +12,21 @@ export function validarEmail(valor: string): string | undefined {
   return EMAIL.test(valor.trim()) ? undefined : 'Escribe un correo válido, por ejemplo ana@correo.com.'
 }
 
+/** Límite de BCrypt en el backend: se cuenta en bytes UTF-8, no en caracteres (docs/api.md). */
+export const MAXIMO_BYTES_PASSWORD = 72
+
+const codificador = new TextEncoder()
+
+export function bytesUtf8(valor: string): number {
+  return codificador.encode(valor).length
+}
+
 export function validarPasswordNueva(valor: string): string | undefined {
-  return valor.length >= 8 ? undefined : 'La contraseña debe tener al menos 8 caracteres.'
+  if (valor.length < 8) return 'La contraseña debe tener al menos 8 caracteres.'
+  if (bytesUtf8(valor) > MAXIMO_BYTES_PASSWORD) {
+    return 'La contraseña es demasiado larga. Acórtala: la ñ y las letras con tilde cuentan como 2 y los emojis como 4, hasta un total de 72.'
+  }
+  return undefined
 }
 
 export function validarPasswordActual(valor: string): string | undefined {
